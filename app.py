@@ -44,10 +44,41 @@ except Exception:  # pragma: no cover
 # ----------------------------------------------------------------- paths ----
 APP_DIR = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
            else os.path.dirname(os.path.abspath(__file__)))
-GAMES_FILE = os.path.join(APP_DIR, "games.json")
-SETTINGS_FILE = os.path.join(APP_DIR, "settings.json")
-CACHE_FILE = os.path.join(APP_DIR, "detectable_cache.json")
-LOGO_DIR = os.path.join(APP_DIR, "logos")
+# Installed/exe builds keep user data in %APPDATA%\Bluff (always writable, survives updates);
+# running from source keeps everything next to app.py.
+DATA_DIR = (os.path.join(os.environ.get("APPDATA") or APP_DIR, "Bluff")
+            if getattr(sys, "frozen", False) else APP_DIR)
+try:
+    os.makedirs(DATA_DIR, exist_ok=True)
+except OSError:
+    DATA_DIR = APP_DIR
+GAMES_FILE = os.path.join(DATA_DIR, "games.json")
+SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
+CACHE_FILE = os.path.join(DATA_DIR, "detectable_cache.json")
+LOGO_DIR = os.path.join(DATA_DIR, "logos")
+
+
+def migrate_old_data():
+    """Copy settings from an older portable install (files next to the exe) once."""
+    if DATA_DIR == APP_DIR:
+        return
+    import shutil
+    for fname in ("settings.json", "games.json", "detectable_cache.json"):
+        old, new = os.path.join(APP_DIR, fname), os.path.join(DATA_DIR, fname)
+        if os.path.exists(old) and not os.path.exists(new):
+            try:
+                shutil.copy2(old, new)
+            except OSError:
+                pass
+    old_logos = os.path.join(APP_DIR, "logos")
+    if os.path.isdir(old_logos) and not os.path.isdir(LOGO_DIR):
+        try:
+            shutil.copytree(old_logos, LOGO_DIR)
+        except OSError:
+            pass
+
+
+migrate_old_data()
 DETECTABLE_URL = "https://discord.com/api/v10/applications/detectable"
 STARTUP_LAUNCH = "--startup" in sys.argv
 
