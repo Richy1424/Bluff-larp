@@ -31,12 +31,14 @@ It uses Discord's **local Rich Presence** only. Bluff never asks for your Discor
 
 ---
 
-## Quick start (using the .exe)
+## Install (recommended)
 
-1. Download `Bluff.exe` from the [Releases](../../releases) page.
-2. Open the **Discord desktop app** (the browser version doesn't work).
-3. Run `Bluff.exe`, pick a game, and press **Start status**.
-4. Press **Stop status** to clear it.
+1. Download **`Bluff-Setup-x.y.z.exe`** from the [Releases](../../releases) page.
+2. Run it. By default Bluff installs for your user only (no admin needed) into `%LocalAppData%\Programs\Bluff`. You can pick any other folder in the wizard.
+3. Choose whether you want a desktop shortcut and whether Bluff should launch when Windows starts.
+4. Open the **Discord desktop app** (the browser version doesn't work), start Bluff from the Start menu, pick a game, and press **Start status**.
+
+To uninstall, use *Settings → Apps → Installed apps → Bluff*. You'll be asked whether to also delete your saved settings and logos.
 
 > If Windows SmartScreen or your antivirus complains, see [Antivirus warnings](#antivirus-warnings).
 
@@ -53,13 +55,19 @@ pip install -r requirements.txt
 python app.py
 ```
 
-### Build your own `.exe`
+### Build the installer yourself
+
+1. Install [Python 3.10+](https://www.python.org/) and [Inno Setup 6](https://jrsoftware.org/isdl.php).
+2. Double-click **`build.bat`**. It installs the requirements, builds the app with PyInstaller, then builds the installer.
+3. Your installer appears in `installer_output\Bluff-Setup-<version>.exe`. Change the version at the top of `installer.iss`.
+
+Or build just the app by hand:
 
 ```bash
-python -m PyInstaller --noconfirm --onefile --windowed --name Bluff --icon assets/icon.ico --add-data "assets;assets" --collect-all customtkinter --hidden-import pystray._win32 app.py
+python -m PyInstaller --noconfirm --onedir --windowed --name Bluff --icon assets/icon.ico --add-data "assets;assets" --collect-all customtkinter --hidden-import pystray._win32 app.py
 ```
 
-Your exe will be at `dist/Bluff.exe`, with the Bluff icon. (`--icon` sets the exe's icon and `--add-data` bundles the `assets` folder so the logo shows inside the app.) Use `--onedir` instead of `--onefile` if you'd like fewer antivirus false positives (then ship the whole `dist/Bluff` folder).
+The app is in `dist/Bluff/`. (`--onedir` starts faster and triggers fewer antivirus false positives than `--onefile`. `--icon` sets the exe icon and `--add-data` bundles the `assets` folder so the logo shows inside the app.)
 
 ---
 
@@ -84,7 +92,7 @@ Games with no matching ID show **dimmed** in the list. Give them an ID with *+ A
 
 ### `games.json`
 
-Created next to the app on first run. Add games as `"Name": "application id"`. Leave the ID empty to auto-detect it.
+Created on first run (see [Files Bluff creates](#files-bluff-creates)). Add games as `"Name": "application id"`. Leave the ID empty to auto-detect it.
 
 ```json
 {
@@ -109,7 +117,7 @@ Changes to Details, State, minutes or the game apply live while your status is r
 
 ### Custom logos
 
-Uploaded logos are center-cropped to a square and stored in a `logos` folder next to the app. They show in Bluff's game list and preview.
+Uploaded logos are center-cropped to a square and stored in a `logos` folder in Bluff's data folder. They show in Bluff's game list and preview.
 
 Discord can't read image files from your PC, so an uploaded logo doesn't appear on your Discord profile by itself. To show an image there, paste a public `https://` link to it into the **Discord image** box, or the key of an image uploaded to your own Discord application (used together with that application's ID).
 
@@ -123,7 +131,7 @@ Discord can't read image files from your PC, so an uploaded logo doesn't appear 
 
 ## Files Bluff creates
 
-These are saved next to `Bluff.exe` (or `app.py`):
+Installed builds save these in `%AppData%\Bluff` (paste that into Explorer's address bar). When running from source they sit next to `app.py`. The **games.json** button in the app opens the right file for you.
 
 | File / folder | Purpose |
 | --- | --- |
@@ -153,7 +161,7 @@ Single-file Python executables built with PyInstaller are often flagged by a few
 
 - The full source is in this repo. You can read it and build the exe yourself.
 - Bluff only talks to Discord's **local** Rich Presence pipe, plus one optional public download (Discord's list of game IDs).
-- Building with `--onedir`, or running from source, usually avoids the warnings.
+- The installer build uses `--onedir`, which usually avoids most of the warnings. Running from source avoids them entirely.
 
 ---
 
@@ -174,7 +182,7 @@ Single-file Python executables built with PyInstaller are often flagged by a few
 - [PyInstaller](https://pyinstaller.org/): packaging
 
 ---
- 
+
 ## License
 
 The License for this app will be in  [LICENSE](https://github.com/Richy1424/Bluff-larp/blob/main/LICENSE)
